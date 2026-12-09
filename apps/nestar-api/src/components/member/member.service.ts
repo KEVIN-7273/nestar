@@ -1,6 +1,5 @@
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-// import * as bcrypt from 'bcryptjs';
 import { Model } from 'mongoose';
 import { Member } from '../../libs/dto/member/member';
 import { LoginInput, MemberInput } from '../../libs/dto/member/member.input';
@@ -10,43 +9,39 @@ import { Message } from '../../libs/enums/common.enum';
 @Injectable()
 export class MemberService {
 	constructor(@InjectModel('Member') private readonly memberModel: Model<Member>) {}
+
 	public async signup(input: MemberInput): Promise<Member> {
 		// TODO Hash Password
 		try {
 			const result = await this.memberModel.create(input);
 			// TODO Authentication via Token
 			return result;
-		} catch (err) {
-			console.log('err: Service.model: ', err);
-			throw new BadRequestException(err);
+		} catch (err: any) {
+			console.log('err: Service.model: ', err.message);
+			throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
 		}
 	}
 
 	public async login(input: LoginInput): Promise<Member> {
-		try {
-			const { memberNick, memberPassword } = input;
-			const response: Member | null = await this.memberModel
-				.findOne({ memberNick: memberNick })
-				.select('+memberPassword')
-				.exec();
+		const { memberNick, memberPassword } = input;
+		const response: Member | null = await this.memberModel
+			.findOne({ memberNick: memberNick })
+			.select('+memberPassword')
+			.exec();
 
-			if (!response || response.memberStatus === MemberStatus.DELETE) {
-				throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
-			} else if (response.memberStatus === MemberStatus.BLOCK) {
-				throw new InternalServerErrorException(Message.BLOCKED_MEMBER);
-			}
-
-			// TODO: Compare Password
-			console.log(response);
-			const isMatch = memberPassword === response.memberPassword;
-			if (!isMatch) {
-				throw new InternalServerErrorException(Message.WRONG_PASSWORD);
-			}
-			return response;
-		} catch (err) {
-			console.log('err: Service.model: ', err);
-			throw new BadRequestException(err);
+		if (!response || response.memberStatus === MemberStatus.DELETE) {
+			throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
+		} else if (response.memberStatus === MemberStatus.BLOCK) {
+			throw new InternalServerErrorException(Message.BLOCKED_MEMBER);
 		}
+
+		// TODO: Compare Password
+		// console.log(response);
+		const isMatch = memberPassword === response.memberPassword;
+		if (!isMatch) {
+			throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+		}
+		return response;
 	}
 
 	public async updateMember(): Promise<string> {

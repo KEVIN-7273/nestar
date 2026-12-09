@@ -5,17 +5,27 @@ import { ConfigModule } from '@nestjs/config';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver } from '@nestjs/apollo';
 import { AppResolver } from './app.resolver';
-import { DatabaseModule } from './database/database.module';
 import { ComponentsModule } from './components/components.module';
+import { DatabaseModule } from './database/database.module';
+import { T } from './libs/types/common';
 
 @Module({
 	imports: [
 		ConfigModule.forRoot(),
 		GraphQLModule.forRoot({
-			driver: ApolloDriver, // Apollo serveri ishlatiladi
-			playground: true, // brauzerda /graphql sahifasida so'rovlarni sinash mumkin
+			driver: ApolloDriver,
+			playground: true,
 			uploads: false,
-			autoSchemaFile: true, // GraphQL schema TypeScript klasslaridan avtomatik yasaladi
+			autoSchemaFile: true,
+			formatError: (error: T) => {
+				const graphQLFormattedError = {
+					code: error?.extensions?.code,
+					message:
+						error?.extensions?.exception?.response?.message || error?.extensions?.response?.message || error?.message,
+				};
+				console.log('GRAPHQL GLOBAL ERR:', graphQLFormattedError);
+				return graphQLFormattedError;
+			},
 		}),
 		ComponentsModule,
 		DatabaseModule,
