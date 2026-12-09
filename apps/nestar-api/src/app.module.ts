@@ -12,10 +12,10 @@ import { ComponentsModule } from './components/components.module';
 	imports: [
 		ConfigModule.forRoot(),
 		GraphQLModule.forRoot({
-			driver: ApolloDriver,
-			playground: true,
+			driver: ApolloDriver, // Apollo serveri ishlatiladi
+			playground: true, // brauzerda /graphql sahifasida so'rovlarni sinash mumkin
 			uploads: false,
-			autoSchemaFile: true,
+			autoSchemaFile: true, // GraphQL schema TypeScript klasslaridan avtomatik yasaladi
 		}),
 		ComponentsModule,
 		DatabaseModule,

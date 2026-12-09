@@ -10,10 +10,8 @@ import { Message } from '../../libs/enums/common.enum';
 @Injectable()
 export class MemberService {
 	constructor(@InjectModel('Member') private readonly memberModel: Model<Member>) {}
-
 	public async signup(input: MemberInput): Promise<Member> {
 		// TODO Hash Password
-		// input.memberPassword = await bcrypt.hash(input.memberPassword, 10);
 		try {
 			const result = await this.memberModel.create(input);
 			// TODO Authentication via Token
@@ -38,7 +36,7 @@ export class MemberService {
 				throw new InternalServerErrorException(Message.BLOCKED_MEMBER);
 			}
 
-			// TODO Compare Password
+			// TODO: Compare Password
 			console.log(response);
 			const isMatch = memberPassword === response.memberPassword;
 			if (!isMatch) {
