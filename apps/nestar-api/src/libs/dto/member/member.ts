@@ -95,4 +95,7 @@ export class Members {
 
 	@Field(() => [TotalCounter], { nullable: true })
 	metaCounter?: TotalCounter[];
+
+	@Field(() => [Member], { nullable: true })
+	topTwo?: Member[];
 }
